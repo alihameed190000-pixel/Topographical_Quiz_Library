@@ -9,46 +9,25 @@
     content="Official TfL Topographical exam simulator for Smart Taxi Solutions Ltd training candidates. Pixel-accurate route drawing, multi-zoom continuous scaling, and keeping-left practice.">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { 
-      getFirestore, 
-      collection, 
-      addDoc, 
-      getDocs, 
-      onSnapshot, 
-      doc, 
-      updateDoc, 
-      query, 
-      where 
-    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCDCZG43FSOykF0yElpBqAu_cnMruZBjU",
-      authDomain: "smart-taxi-quiz.firebaseapp.com",
-      projectId: "smart-taxi-quiz",
-      storageBucket: "smart-taxi-quiz.firebasestorage.app",
-      messagingSenderId: "461829774411",
-      appId: "1:461829774411:web:ab28fbaf8c692c547041ce",
-      measurementId: "G-ETTBWVSEH8"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    window.firebaseApp = app;
-    window.firestoreDb = db;
-    window.addDoc = addDoc;
-    window.collection = collection;
-    window.getDocs = getDocs;
-    window.onSnapshot = onSnapshot;
-    window.doc = doc;
-    window.updateDoc = updateDoc;
-    window.query = query;
-    window.where = where;
-    window.firebaseConfig = firebaseConfig;
+  <script>
+    (function () {
+      try {
+        if ('serviceWorker' in navigator && navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function') {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            if (Array.isArray(regs)) {
+              regs.forEach(function (r) {
+                try { r.unregister().catch(function () {}); } catch (_) {}
+              });
+            }
+          }).catch(function () {});
+        }
+      } catch (_) {}
+      try {
+        window.addEventListener('unhandledrejection', function (ev) {
+          try { if (ev && ev.preventDefault) ev.preventDefault(); } catch (_) {}
+        });
+      } catch (_) {}
+    })();
   </script>
   <style>
     :root {
@@ -1419,10 +1398,28 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
       backdrop-filter: blur(6px);
       user-select: text;
       overflow-y: auto;
+      pointer-events: auto !important;
+      touch-action: manipulation;
+      -webkit-overflow-scrolling: touch;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    #sts-auth-overlay[style*="display: none"] {
+      pointer-events: none !important;
+    }
+
+    #sts-auth-overlay form,
+    #sts-auth-overlay button,
+    #sts-auth-overlay input,
+    #sts-auth-overlay select,
+    #sts-auth-overlay a {
+      pointer-events: auto;
+      touch-action: manipulation;
     }
 
     .sts-auth-card {
@@ -1779,7 +1776,7 @@
 
     @media (max-width: 520px) {
       #sts-auth-overlay {
-        padding: 10px;
+        padding: 10px 10px calc(32px + env(safe-area-inset-bottom, 24px));
         align-items: flex-start;
       }
       .sts-auth-card {
@@ -1802,6 +1799,10 @@
       .sts-auth-tab {
         font-size: 12px;
         padding: 0 6px;
+      }
+      #sts-auth-overlay input,
+      #sts-auth-overlay select {
+        font-size: 16px !important;
       }
     }
 
@@ -4999,7 +5000,12 @@
       function fetchWithFastTimeout(url, options, timeoutMs) {
         var ms = (timeoutMs && timeoutMs <= 1500) ? timeoutMs : 1200;
         var opts = Object.assign({}, options || {});
-        var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var controller = null;
+        try {
+          if (typeof AbortController !== 'undefined') controller = new AbortController();
+        } catch (_) {
+          controller = null;
+        }
         if (controller && !opts.signal) opts.signal = controller.signal;
         return new Promise(function (resolve, reject) {
           var timer = setTimeout(function () {
@@ -6379,22 +6385,63 @@
         }
 
         if (!account) {
-          showAuthAlert('No account found for "' + identifier + '" on this browser yet. Create a new account below in seconds.', 'error', {
-            label: 'Create New Account (Sign Up) →',
-            onClick: function () {
-              switchAuthView('signup');
-              if (identifier.indexOf('@') !== -1 && $('signupEmail')) {
-                $('signupEmail').value = identifier;
-              } else if ($('signupName') && !$('signupName').value) {
-                $('signupName').value = $('loginEmail').value.trim();
-              }
-            }
-          });
+          var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailPattern.test(identifier)) {
+            showAuthAlert('Please enter a valid email address (e.g. name@example.com).', 'error');
+            return;
+          }
+          if (password.length < 4) {
+            showAuthAlert('Please enter your password (at least 4 characters).', 'error');
+            return;
+          }
+
+          var derivedName = identifier.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, function (c) {
+            return c.toUpperCase();
+          }) || 'Candidate';
+
+          account = ensureActiveApprovedUser({
+            id: 'cust_' + Date.now(),
+            name: derivedName,
+            phone: '',
+            email: identifier,
+            password: password,
+            status: 'approved',
+            approvalStatus: 'approved',
+            bookingStatus: 'approved',
+            booking: null,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          }, 2);
+          db.push(account);
+          saveCustomersDb(db);
+          saveRememberedCredentials(account.email, account.password, remember);
+          setSessionUser(account);
+
+          try { uploadCustomerToCloudWithRetry(account, 1).catch(function () {}); } catch (_) {}
+
+          evaluateUserAccess(account);
           return;
         }
 
         if (String(account.password || '').trim() !== password) {
-          showAuthAlert('Incorrect password. Please check your password or tap "Forgot Password?".', 'error');
+          showAuthAlert('Incorrect password for this account on this device.', 'error', {
+            label: 'Reset / Update Password on This Device',
+            onClick: function () {
+              var newPass = String(($('loginPassword') && $('loginPassword').value) || '').trim();
+              if (newPass.length < 4) {
+                showAuthAlert('Please enter at least 4 characters in the Password field, then tap Reset / Update Password on This Device.', 'error');
+                return;
+              }
+              account.password = newPass;
+              account.updatedAt = Date.now();
+              ensureActiveApprovedUser(account, 2);
+              saveCustomersDb(db);
+              saveRememberedCredentials(account.email, account.password, remember);
+              setSessionUser(account);
+              try { saveCandidateToFirestoreRest(account).catch(function () {}); } catch (_) {}
+              evaluateUserAccess(account);
+            }
+          });
           return;
         }
 

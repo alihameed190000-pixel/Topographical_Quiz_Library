@@ -3249,6 +3249,22 @@
           minZoom: 4,
           maxZoom: 9,
           answer: null
+        },
+        {
+          sectionTitle: 'Avoid Dead Ends',
+          id: 'AvoidDeadEndsV4',
+          folder: 'AvoidingDeadEnds',
+          topic: 'Route Planning',
+          topicTitle: 'Avoiding Dead Ends',
+          name: 'Avoiding Dead Ends Part 4',
+          instructions: 'Avoid entering dead-end streets and residential cul-de-sacs when plotting through-routes.',
+          defaultHomeCenter: [68.05, 96.65],
+          defaultHomeZoom: 9,
+          defaultStart: [67.365, 96.585],
+          defaultEnd: [68.735, 96.055],
+          minZoom: 4,
+          maxZoom: 9,
+          answer: null
         }
       ];
 
@@ -3517,11 +3533,12 @@
         {
           quizNum: 2,
           title: 'Avoid Dead Ends',
-          subtitle: 'Avoiding Dead Ends (3 Parts)',
+          subtitle: 'Avoiding Dead Ends (4 Parts)',
           parts: [
             { partNum: 1, label: 'Part 1: Avoiding Dead Ends (Cul-de-sacs)', exIndex: 1 },
             { partNum: 2, label: 'Part 2: Avoiding Dead Ends Part 2', exIndex: 32 },
-            { partNum: 3, label: 'Part 3: Avoiding Dead Ends Part 3', exIndex: 33 }
+            { partNum: 3, label: 'Part 3: Avoiding Dead Ends Part 3', exIndex: 33 },
+            { partNum: 4, label: 'Part 4: Avoiding Dead Ends Part 4', exIndex: 34 }
           ]
         },
         {
@@ -4037,8 +4054,8 @@
         } else if (index === 30 || index === 31) {
           // Quiz 12 Part 2 & Part 3
           activeQuizNum = 12;
-        } else if (index === 32 || index === 33) {
-          // Quiz 2 Part 2 & Part 3
+        } else if (index === 32 || index === 33 || index === 34) {
+          // Quiz 2 Parts 2–4
           activeQuizNum = 2;
         } else {
           var matchedItem = DROPDOWN_ITEMS_20.find(function (d) { return d.exIndex === index; });

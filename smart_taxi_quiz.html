@@ -3281,6 +3281,22 @@
           minZoom: 4,
           maxZoom: 9,
           answer: null
+        },
+        {
+          sectionTitle: 'Avoid Restricted Zone',
+          id: 'AvoidingRestrictedZoneV3',
+          folder: 'AvoidingRestrictedZone',
+          topic: 'Traffic Restrictions',
+          topicTitle: 'Restricted Zones',
+          name: 'Avoiding Restricted Access Zones Part 3',
+          instructions: 'Plot around restricted zones, camera-enforced permit streets, and pedestrianized segments.',
+          defaultHomeCenter: [73.45, 122.65],
+          defaultHomeZoom: 9,
+          defaultStart: [73.485, 121.780],
+          defaultEnd: [73.295, 123.295],
+          minZoom: 4,
+          maxZoom: 9,
+          answer: null
         }
       ];
 
@@ -3568,10 +3584,11 @@
         {
           quizNum: 4,
           title: 'Avoid Restricted Zone',
-          subtitle: 'Avoiding Restricted Access Zones (2 Parts)',
+          subtitle: 'Avoiding Restricted Access Zones (3 Parts)',
           parts: [
             { partNum: 1, label: 'Part 1: Avoiding Restricted Access Zones', exIndex: 3 },
-            { partNum: 2, label: 'Part 2: Avoiding Restricted Access Zones Part 2', exIndex: 35 }
+            { partNum: 2, label: 'Part 2: Avoiding Restricted Access Zones Part 2', exIndex: 35 },
+            { partNum: 3, label: 'Part 3: Avoiding Restricted Access Zones Part 3', exIndex: 36 }
           ]
         },
         {
@@ -4074,8 +4091,8 @@
         } else if (index === 32 || index === 33 || index === 34) {
           // Quiz 2 Parts 2–4
           activeQuizNum = 2;
-        } else if (index === 35) {
-          // Quiz 4 Part 2
+        } else if (index === 35 || index === 36) {
+          // Quiz 4 Part 2 & Part 3
           activeQuizNum = 4;
         } else {
           var matchedItem = DROPDOWN_ITEMS_20.find(function (d) { return d.exIndex === index; });

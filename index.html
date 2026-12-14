@@ -1774,6 +1774,22 @@
       background: #fbbf24;
     }
 
+    @media (max-width: 1024px) {
+      #sts-auth-overlay {
+        padding: 16px 16px calc(28px + env(safe-area-inset-bottom, 16px));
+      }
+      #sts-auth-overlay input,
+      #sts-auth-overlay select {
+        font-size: 16px !important;
+      }
+    }
+
+    @media (max-height: 760px) {
+      #sts-auth-overlay {
+        align-items: flex-start;
+      }
+    }
+
     @media (max-width: 520px) {
       #sts-auth-overlay {
         padding: 10px 10px calc(32px + env(safe-area-inset-bottom, 24px));

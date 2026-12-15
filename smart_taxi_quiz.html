@@ -2926,7 +2926,7 @@
           folder: 'AvoidingPedestrianZones',
           topic: 'Traffic Restrictions',
           topicTitle: 'Pedestrian Zones',
-          name: 'Avoiding Pedestrian Zones',
+          name: 'Part 1: Avoiding Pedestrian Zones',
           instructions: 'Identify and route cleanly around pedestrian shopping precincts and pedestrian malls.',
           defaultHomeCenter: [76.00, 129.00],
           defaultHomeZoom: 9,
@@ -3485,6 +3485,22 @@
           minZoom: 4,
           maxZoom: 9,
           answer: null
+        },
+        {
+          sectionTitle: 'Avoid Pedestrian Zone',
+          id: 'AvoidingPedestrianZonesV2',
+          folder: 'AvoidingPedestrianZones',
+          topic: 'Traffic Restrictions',
+          topicTitle: 'Pedestrian Zones',
+          name: 'Part 2: Avoiding Pedestrian Zones',
+          instructions: 'Identify and route cleanly around pedestrian shopping precincts and pedestrian malls.',
+          defaultHomeCenter: [81.62, 127.48],
+          defaultHomeZoom: 8,
+          defaultStart: [81.050, 127.680],
+          defaultEnd: [82.250, 127.310],
+          minZoom: 4,
+          maxZoom: 9,
+          answer: null
         }
       ];
 
@@ -3764,9 +3780,10 @@
         {
           quizNum: 3,
           title: 'Avoid Pedestrian Zone',
-          subtitle: 'Avoiding Pedestrian Zones',
+          subtitle: 'Avoiding Pedestrian Zones (2 Parts)',
           parts: [
-            { partNum: 1, label: 'Avoiding Pedestrian Zones', exIndex: 2 }
+            { partNum: 1, label: 'Part 1: Avoiding Pedestrian Zones', exIndex: 2 },
+            { partNum: 2, label: 'Part 2: Avoiding Pedestrian Zones', exIndex: 37 }
           ]
         },
         {
@@ -4282,6 +4299,7 @@
         } else if (index === 35 || index === 36) {
           // Quiz 4 Part 2 & Part 3
           activeQuizNum = 4;
+        } else if (index === 37) { activeQuizNum = 3;
         } else {
           var matchedItem = DROPDOWN_ITEMS_20.find(function (d) { return d.exIndex === index; });
           if (matchedItem) {

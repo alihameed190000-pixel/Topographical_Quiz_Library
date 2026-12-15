@@ -3501,6 +3501,22 @@
           minZoom: 4,
           maxZoom: 9,
           answer: null
+        },
+        {
+          sectionTitle: 'Avoid Pedestrian Zone',
+          id: 'AvoidingPedestrianZonesV3',
+          folder: 'AvoidingPedestrianZones',
+          topic: 'Traffic Restrictions',
+          topicTitle: 'Pedestrian Zones',
+          name: 'Part 3: Avoiding Pedestrian Zones',
+          instructions: 'Identify and route cleanly around pedestrian shopping precincts and pedestrian malls.',
+          defaultHomeCenter: [78.55, 126.55],
+          defaultHomeZoom: 8,
+          defaultStart: [79.010, 125.565],
+          defaultEnd: [78.175, 127.500],
+          minZoom: 4,
+          maxZoom: 9,
+          answer: null
         }
       ];
 
@@ -3780,10 +3796,11 @@
         {
           quizNum: 3,
           title: 'Avoid Pedestrian Zone',
-          subtitle: 'Avoiding Pedestrian Zones (2 Parts)',
+          subtitle: 'Avoiding Pedestrian Zones (3 Parts)',
           parts: [
             { partNum: 1, label: 'Part 1: Avoiding Pedestrian Zones', exIndex: 2 },
-            { partNum: 2, label: 'Part 2: Avoiding Pedestrian Zones', exIndex: 37 }
+            { partNum: 2, label: 'Part 2: Avoiding Pedestrian Zones', exIndex: 37 },
+            { partNum: 3, label: 'Part 3: Avoiding Pedestrian Zones', exIndex: 38 }
           ]
         },
         {
@@ -4299,7 +4316,7 @@
         } else if (index === 35 || index === 36) {
           // Quiz 4 Part 2 & Part 3
           activeQuizNum = 4;
-        } else if (index === 37) { activeQuizNum = 3;
+        } else if (index === 37 || index === 38) { activeQuizNum = 3;
         } else {
           var matchedItem = DROPDOWN_ITEMS_20.find(function (d) { return d.exIndex === index; });
           if (matchedItem) {

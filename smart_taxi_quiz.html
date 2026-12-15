@@ -2108,6 +2108,145 @@
       transform: translateY(-2px);
       box-shadow: 0 14px 30px rgba(16, 185, 129, 0.55);
     }
+
+    /* Non-Interactive London Reference POI & Landmark Visual Overlay */
+    .leaflet-stsPoiOverlay-pane,
+    .leaflet-stsPoiOverlay-pane *,
+    .sts-poi-marker,
+    .sts-poi-marker *,
+    .sts-poi-label,
+    .sts-poi-icon {
+      pointer-events: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+
+    .sts-poi-marker {
+      background: transparent !important;
+      border: none !important;
+      width: auto !important;
+      height: auto !important;
+    }
+
+    .sts-poi-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      color: #0f172a;
+      text-shadow:
+        -1px -1px 0 rgba(255, 255, 255, 0.94),
+         1px -1px 0 rgba(255, 255, 255, 0.94),
+        -1px  1px 0 rgba(255, 255, 255, 0.94),
+         1px  1px 0 rgba(255, 255, 255, 0.94);
+    }
+
+    .sts-poi-zoom-high .sts-poi-label {
+      opacity: 0.9;
+      font-size: 10px;
+      padding: 0 3px;
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(15, 23, 42, 0.08);
+      box-shadow: none;
+    }
+
+    .sts-poi-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sts-poi-tube .sts-poi-text {
+      color: #0c2461;
+      font-weight: 700;
+    }
+
+    .sts-poi-rail .sts-poi-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #c0392b;
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 2px rgba(0, 0, 0, 0.45);
+    }
+    .sts-poi-rail .sts-poi-text {
+      color: #7b1e16;
+      font-weight: 700;
+    }
+
+    .sts-poi-hospital .sts-poi-hbadge {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 8.5px;
+      font-weight: 800;
+      line-height: 12px;
+      text-align: center;
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 2px rgba(0, 0, 0, 0.45);
+    }
+    .sts-poi-hospital .sts-poi-text {
+      color: #1e40af;
+      font-weight: 700;
+    }
+
+    .sts-poi-bridge .sts-poi-text {
+      color: #0f4c5c;
+      font-weight: 700;
+      font-style: italic;
+    }
+    .sts-poi-bridge .sts-poi-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      transform: rotate(45deg);
+      background: #0284c7;
+      border: 1px solid #ffffff;
+    }
+
+    .sts-poi-road .sts-poi-shield {
+      display: inline-block;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: #15803d;
+      color: #fef08a;
+      font-size: 9px;
+      font-weight: 800;
+      border: 1px solid #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+    .sts-poi-road .sts-poi-text {
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .sts-poi-landmark .sts-poi-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #059669;
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
+    }
+    .sts-poi-landmark .sts-poi-text {
+      color: #065f46;
+      font-weight: 700;
+      font-style: italic;
+    }
   </style>
 </head>
 
@@ -7668,6 +7807,235 @@
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', applyForcedAuthView);
       }
+
+      /* =========================================================================
+         15. NON-INTERACTIVE LONDON REFERENCE POI VISUAL OVERLAY
+         ========================================================================= */
+      (function initLondonPoiOverlay() {
+        try {
+          if (typeof map === 'undefined' || !map || typeof L === 'undefined') return;
+
+          var poiPane = map.createPane('stsPoiOverlayPane');
+          poiPane.style.zIndex = '350';
+          poiPane.style.pointerEvents = 'none';
+
+          // Affine transform calibrated across 15 tile-verified London CRS anchors
+          function wgsToMap(lat, lon) {
+            return [
+              -285.050666 * lat - 0.511195 * lon + 14762.552701,
+              -1.075051 * lat + 181.676777 * lon + 199.219476
+            ];
+          }
+
+          var TUBE_ROUNDEL_SVG = '<svg class="sts-poi-icon" width="12" height="10" viewBox="0 0 18 14" aria-hidden="true">' +
+            '<circle cx="9" cy="7" r="5" fill="none" stroke="#dc241f" stroke-width="2.4"/>' +
+            '<rect x="1" y="5.6" width="16" height="2.8" fill="#0019a8"/>' +
+            '</svg>';
+
+          // Curated London reference points covering all quiz areas (Quizzes 1-20)
+          // Format: [type, name, wgsLat, wgsLon, minZoom, shieldOrNil, optionalExactMapCoords]
+          var LONDON_POIS = [
+            // Tier 1 (Zoom 5+): Major Arterial Corridors & City/Park Anchors
+            ['road', 'North Circular Rd', 51.5565, -0.2440, 5, 'A406'],
+            ['road', 'Westway', 51.5182, -0.2235, 5, 'A40'],
+            ['road', 'Euston Rd', 51.5245, -0.1455, 5, 'A501'],
+            ['road', 'Cromwell Rd', 51.4955, -0.1845, 5, 'A4'],
+            ['road', 'Mile End Rd', 51.5236, -0.0410, 5, 'A11'],
+            ['road', 'Blackwall Approach', 51.4910, 0.0085, 5, 'A102'],
+            ['road', 'Balham High Rd', 51.4425, -0.1535, 5, 'A24'],
+            ['road', 'Hendon Way', 51.5765, -0.2190, 5, 'A41'],
+            ['road', 'Edgware Rd', 51.5450, -0.2215, 5, 'A5'],
+            ['landmark', 'Hyde Park', 51.5073, -0.1657, 5],
+            ['landmark', "Regent's Park", 51.5313, -0.1570, 5],
+            ['landmark', 'Victoria Park', 51.5365, -0.0389, 5],
+            ['landmark', 'Greenwich Park', 51.4769, 0.0005, 5],
+            ['landmark', 'City of London', 51.5155, -0.0922, 5],
+
+            // Tier 2 (Zoom 6+): Primary Rail/Tube Hubs, Bridges & Major Junctions
+            ['tube', "King's Cross St Pancras", 51.5308, -0.1238, 6],
+            ['tube', 'Paddington', 51.5154, -0.1755, 6],
+            ['tube', 'Victoria', 51.4965, -0.1447, 6],
+            ['tube', 'Waterloo', 51.5031, -0.1132, 6],
+            ['tube', 'Liverpool Street', 51.5178, -0.0823, 6],
+            ['tube', 'Bank', 51.5133, -0.0886, 6],
+            ['tube', 'Baker Street', 51.5226, -0.1571, 6],
+            ['tube', 'Euston', 51.5282, -0.1337, 6],
+            ['tube', 'Oxford Circus', 51.5152, -0.1419, 6],
+            ['tube', 'Marble Arch', 51.5136, -0.1586, 6],
+            ['tube', 'Vauxhall', 51.4861, -0.1253, 6],
+            ['tube', 'Hammersmith', 51.4927, -0.2236, 6],
+            ['tube', "Shepherd's Bush", 51.5046, -0.2187, 6],
+            ['tube', 'Stratford', 51.5416, -0.0042, 6],
+            ['tube', 'Canary Wharf', 51.5051, -0.0209, 6],
+            ['tube', 'North Greenwich', 51.5005, 0.0039, 6],
+            ['tube', 'Balham', 51.4431, -0.1526, 6],
+            ['tube', 'Wembley Park', 51.5635, -0.2795, 6],
+            ['tube', 'Brent Cross', 51.5766, -0.2136, 6],
+            ['bridge', 'Westminster Bridge', 51.5008, -0.1220, 6],
+            ['bridge', 'Vauxhall Bridge', 51.4876, -0.1270, 6],
+            ['bridge', 'Waterloo Bridge', 51.5086, -0.1169, 6],
+            ['bridge', 'London Bridge', 51.5079, -0.0877, 6],
+            ['bridge', 'Tower Bridge', 51.5055, -0.0754, 6],
+            ['bridge', 'Blackwall Tunnel', 51.4992, 0.0014, 6],
+            ['bridge', 'Rotherhithe Tunnel', 51.5056, -0.0541, 6],
+            ['road', 'Staples Corner', 51.5718, -0.2295, 6, 'Jct 1'],
+            ['road', 'Hanger Lane Gyratory', 51.5302, -0.2933, 6, 'A40/A406'],
+            ['road', 'Hyde Park Corner', 51.5027, -0.1527, 6, 'A4'],
+            ['road', 'Vauxhall Cross', 51.4861, -0.1243, 6, 'A202'],
+            ['road', 'Gypsy Corner', 51.5210, -0.2640, 6, 'A40/A4000'],
+
+            // Tier 3 (Zoom 7+): Secondary Stations, Hospitals & Parks Along Quiz Routes
+            ['tube', 'Bond Street', 51.5142, -0.1494, 7],
+            ['tube', 'Green Park', 51.5067, -0.1428, 7],
+            ['tube', 'Piccadilly Circus', 51.5101, -0.1342, 7],
+            ['tube', 'Tottenham Ct Rd', 51.5165, -0.1310, 7],
+            ['tube', 'Holborn', 51.5174, -0.1200, 7],
+            ['tube', 'Angel', 51.5322, -0.1058, 7],
+            ['tube', 'Farringdon', 51.5203, -0.1053, 7],
+            ['tube', 'Barbican', 51.5204, -0.0979, 7],
+            ['tube', 'Moorgate', 51.5186, -0.0886, 7],
+            ['tube', "St Paul's", 51.5146, -0.0973, 7],
+            ['tube', 'Blackfriars', 51.5120, -0.1031, 7],
+            ['tube', 'Pimlico', 51.4893, -0.1334, 7],
+            ['tube', 'Kennington', 51.4884, -0.1053, 7],
+            ['tube', 'Oval', 51.4819, -0.1130, 7],
+            ['tube', 'Queensway', 51.5107, -0.1877, 7, null, [79.55, 109.84]],
+            ['tube', 'Notting Hill Gate', 51.5094, -0.1967, 7],
+            ['tube', 'High St Kensington', 51.5009, -0.1925, 7],
+            ['tube', "Earl's Court", 51.4920, -0.1930, 7],
+            ['tube', 'Gloucester Road', 51.4945, -0.1829, 7],
+            ['tube', 'South Kensington', 51.4941, -0.1738, 7],
+            ['tube', 'Royal Oak', 51.5190, -0.1880, 7],
+            ['tube', 'Ladbroke Grove', 51.5172, -0.2107, 7],
+            ['tube', 'White City', 51.5120, -0.2239, 7],
+            ['tube', 'East Acton', 51.5168, -0.2474, 7],
+            ['tube', 'West Acton', 51.5180, -0.2809, 7],
+            ['tube', 'Park Royal', 51.5270, -0.2841, 7],
+            ['tube', 'North Acton', 51.5237, -0.2597, 7],
+            ['tube', 'Neasden', 51.5542, -0.2503, 7],
+            ['tube', 'Dollis Hill', 51.5520, -0.2387, 7],
+            ['tube', 'Willesden Green', 51.5492, -0.2215, 7],
+            ['tube', 'Willesden Jct', 51.5326, -0.2445, 7],
+            ['tube', 'Harlesden', 51.5362, -0.2575, 7],
+            ['tube', 'Maida Vale', 51.5298, -0.1854, 7],
+            ['tube', 'Kilburn Park', 51.5351, -0.1939, 7],
+            ['tube', 'Golders Green', 51.5724, -0.1941, 7],
+            ['tube', 'Hendon Central', 51.5829, -0.2261, 7],
+            ['rail', 'Hackney Central', 51.5471, -0.0558, 7],
+            ['tube', 'Mile End', 51.5249, -0.0332, 7],
+            ['tube', 'Bow Road', 51.5269, -0.0247, 7],
+            ['rail', 'Bow Church DLR', 51.5276, -0.0208, 7],
+            ['rail', 'Devons Rd DLR', 51.5223, -0.0173, 7],
+            ['tube', 'Whitechapel', 51.5194, -0.0612, 7],
+            ['rail', 'Shadwell', 51.5117, -0.0560, 7],
+            ['rail', 'Limehouse', 51.5123, -0.0396, 7],
+            ['rail', 'Cutty Sark DLR', 51.4820, -0.0102, 7],
+            ['tube', 'Tooting Bec', 51.4361, -0.1598, 7],
+            ['tube', 'Clapham South', 51.4527, -0.1480, 7],
+            ['rail', 'Wandsworth Common', 51.4464, -0.1635, 7],
+            ['hospital', "St Thomas' Hospital", 51.4980, -0.1189, 7],
+            ['hospital', "St Mary's Hospital", 51.5172, -0.1743, 7],
+            ['hospital', 'UCLH Hospital', 51.5246, -0.1365, 7],
+            ['hospital', 'Royal London Hosp.', 51.5186, -0.0588, 7],
+            ['hospital', "St George's Hosp.", 51.4267, -0.1749, 7],
+            ['hospital', 'Hammersmith Hosp.', 51.5166, -0.2367, 7],
+            ['hospital', 'Charing Cross Hosp.', 51.4871, -0.2196, 7],
+            ['hospital', 'Chelsea & Westm. Hosp.', 51.4843, -0.1815, 7],
+            ['hospital', 'Central Middlesex Hosp.', 51.5315, -0.2683, 7],
+            ['hospital', 'Homerton Hospital', 51.5506, -0.0459, 7],
+            ['hospital', "St Bartholomew's", 51.5176, -0.1004, 7],
+            ['landmark', 'Kensington Gardens', 51.5070, -0.1795, 7],
+            ['landmark', 'Holland Park', 51.5020, -0.2035, 7],
+            ['landmark', 'Battersea Park', 51.4793, -0.1566, 7],
+            ['landmark', 'Gladstone Park', 51.5570, -0.2286, 7],
+            ['landmark', 'Wormwood Scrubs', 51.5210, -0.2355, 7],
+            ['landmark', 'Wandsworth Common', 51.4498, -0.1724, 7],
+            ['landmark', 'Brent Reservoir', 51.5715, -0.2425, 7],
+
+            // Tier 4 (Zoom 8+): Close Local Landmarks for High-Detail Navigation
+            ['landmark', 'Kensington Palace', 51.5050, -0.1877, 8],
+            ['landmark', 'Royal Albert Hall', 51.5009, -0.1774, 8],
+            ['landmark', 'Tate Britain', 51.4911, -0.1278, 8],
+            ['landmark', 'Tower of London', 51.5081, -0.0759, 8],
+            ['landmark', "St Paul's Cathedral", 51.5138, -0.0984, 8],
+            ['landmark', 'Trafalgar Square', 51.5080, -0.1281, 8],
+            ['landmark', 'BAPS Neasden Temple', 51.5476, -0.2603, 8, null, [68.67, 96.45]],
+            ['landmark', 'Tower Hamlets Cem. Pk', 51.5245, -0.0285, 8],
+            ['landmark', 'Paddington Rec. Grd.', 51.5290, -0.1912, 8],
+            ['landmark', 'The O2 Arena', 51.5030, 0.0032, 8],
+            ['landmark', 'Westfield White City', 51.5074, -0.2213, 8],
+            ['landmark', 'Brent Cross Shopping Ctr', 51.5763, -0.2225, 8],
+            ['landmark', 'Queen Mary University', 51.5241, -0.0404, 8]
+          ];
+
+          var poiTierLayers = {
+            5: L.layerGroup(),
+            6: L.layerGroup(),
+            7: L.layerGroup(),
+            8: L.layerGroup()
+          };
+
+          function buildPoiIcon(type, name, shield) {
+            var inner = '';
+            if (type === 'tube') {
+              inner = TUBE_ROUNDEL_SVG + '<span class="sts-poi-text">' + name + '</span>';
+            } else if (type === 'rail') {
+              inner = '<span class="sts-poi-dot"></span><span class="sts-poi-text">' + name + '</span>';
+            } else if (type === 'hospital') {
+              inner = '<span class="sts-poi-hbadge">H</span><span class="sts-poi-text">' + name + '</span>';
+            } else if (type === 'bridge') {
+              inner = '<span class="sts-poi-dot"></span><span class="sts-poi-text">' + name + '</span>';
+            } else if (type === 'road') {
+              inner = (shield ? '<span class="sts-poi-shield">' + shield + '</span>' : '') +
+                '<span class="sts-poi-text">' + name + '</span>';
+            } else {
+              inner = '<span class="sts-poi-dot"></span><span class="sts-poi-text">' + name + '</span>';
+            }
+            return L.divIcon({
+              className: 'sts-poi-marker sts-poi-' + type,
+              html: '<div class="sts-poi-label">' + inner + '</div>',
+              iconSize: null,
+              iconAnchor: [0, 0]
+            });
+          }
+
+          LONDON_POIS.forEach(function (poi) {
+            var type = poi[0], name = poi[1], lat = poi[2], lon = poi[3], minZ = poi[4], shield = poi[5], exact = poi[6];
+            var coords = exact || wgsToMap(lat, lon);
+            var layerBucket = poiTierLayers[minZ] || poiTierLayers[7];
+            var marker = L.marker(coords, {
+              pane: 'stsPoiOverlayPane',
+              interactive: false,
+              keyboard: false,
+              bubblingMouseEvents: false,
+              icon: buildPoiIcon(type, name, shield)
+            });
+            layerBucket.addLayer(marker);
+          });
+
+          function syncPoiLayersForZoom() {
+            var z = map.getZoom();
+            [5, 6, 7, 8].forEach(function (tierZ) {
+              var grp = poiTierLayers[tierZ];
+              if (z >= tierZ) {
+                if (!map.hasLayer(grp)) grp.addTo(map);
+              } else {
+                if (map.hasLayer(grp)) map.removeLayer(grp);
+              }
+            });
+            if (z >= 8) {
+              poiPane.classList.add('sts-poi-zoom-high');
+            } else {
+              poiPane.classList.remove('sts-poi-zoom-high');
+            }
+          }
+
+          syncPoiLayersForZoom();
+          map.on('zoomend', syncPoiLayersForZoom);
+        } catch (poiErr) {
+          console.warn('[POI Overlay] Non-fatal init warning:', poiErr);
+        }
+      })();
 
     })();
   </script>

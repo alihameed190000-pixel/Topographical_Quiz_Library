@@ -3581,6 +3581,22 @@
           minZoom: 4,
           maxZoom: 9,
           answer: null
+        },
+        {
+          sectionTitle: 'Roads On Top',
+          id: 'NavigatingRoadsOnTopV3',
+          folder: 'NavigatingRoadsOnTop',
+          topic: 'Multi-Level Roads',
+          topicTitle: 'Roads On Top',
+          name: 'Part 3: Navigating Roads on Top (Overpasses)',
+          instructions: 'Distinguish elevated flyovers from surface roads below. Only join or exit via designated slip roads.',
+          defaultHomeCenter: [77.45, 105.45],
+          defaultHomeZoom: 8,
+          defaultStart: [77.365, 106.370],
+          defaultEnd: [77.730, 104.490],
+          minZoom: 4,
+          maxZoom: 9,
+          answer: null
         }
       ];
 
@@ -3915,10 +3931,11 @@
         {
           quizNum: 9,
           title: 'Roads On Top',
-          subtitle: 'Navigating Roads on Top (Overpasses) (2 Parts)',
+          subtitle: 'Navigating Roads on Top (Overpasses) (3 Parts)',
           parts: [
             { partNum: 1, label: 'Part 1: Navigating Roads on Top (Overpasses)', exIndex: 8 },
-            { partNum: 2, label: 'Part 2: Navigating Roads on Top (Overpasses)', exIndex: 42 }
+            { partNum: 2, label: 'Part 2: Navigating Roads on Top (Overpasses)', exIndex: 42 },
+            { partNum: 3, label: 'Part 3: Navigating Roads on Top (Overpasses)', exIndex: 43 }
           ]
         },
         {
@@ -4386,7 +4403,7 @@
           activeQuizNum = 4;
         } else if (index === 37 || index === 38) { activeQuizNum = 3;
         } else if (index === 39 || index === 40 || index === 41) { activeQuizNum = 7;
-        } else if (index === 42) { activeQuizNum = 9;
+        } else if (index === 42 || index === 43) { activeQuizNum = 9;
         } else {
           var matchedItem = DROPDOWN_ITEMS_20.find(function (d) { return d.exIndex === index; });
           if (matchedItem) {

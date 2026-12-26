@@ -3549,6 +3549,22 @@
           minZoom: 4,
           maxZoom: 9,
           answer: null
+        },
+        {
+          sectionTitle: 'Central Reservations',
+          id: 'NavigatingCentralReservationsV4',
+          folder: 'NavigatingCentralReservations',
+          topic: 'Divided Highways',
+          topicTitle: 'Central Reservations',
+          name: 'Part 4: Navigating Central Reservations',
+          instructions: 'Dual carriageway practice. Do not cross solid central reservations or unbroken physical barriers.',
+          defaultHomeCenter: [61.62, 49.25],
+          defaultHomeZoom: 9,
+          defaultStart: [62.170, 49.080],
+          defaultEnd: [61.570, 49.575],
+          minZoom: 4,
+          maxZoom: 9,
+          answer: null
         }
       ];
 
@@ -3864,11 +3880,12 @@
         {
           quizNum: 7,
           title: 'Central Reservations',
-          subtitle: 'Navigating Central Reservations (3 Parts)',
+          subtitle: 'Navigating Central Reservations (4 Parts)',
           parts: [
             { partNum: 1, label: 'Part 1: Navigating Central Reservations', exIndex: 6 },
             { partNum: 2, label: 'Part 2: Navigating Central Reservations', exIndex: 39 },
-            { partNum: 3, label: 'Part 3: Navigating Central Reservations', exIndex: 40 }
+            { partNum: 3, label: 'Part 3: Navigating Central Reservations', exIndex: 40 },
+            { partNum: 4, label: 'Part 4: Navigating Central Reservations', exIndex: 41 }
           ]
         },
         {
@@ -4351,7 +4368,7 @@
           // Quiz 4 Part 2 & Part 3
           activeQuizNum = 4;
         } else if (index === 37 || index === 38) { activeQuizNum = 3;
-        } else if (index === 39 || index === 40) { activeQuizNum = 7;
+        } else if (index === 39 || index === 40 || index === 41) { activeQuizNum = 7;
         } else {
           var matchedItem = DROPDOWN_ITEMS_20.find(function (d) { return d.exIndex === index; });
           if (matchedItem) {

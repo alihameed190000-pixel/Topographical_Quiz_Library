@@ -3022,7 +3022,7 @@
           folder: 'NavigatingRoadsOnTop',
           topic: 'Multi-Level Roads',
           topicTitle: 'Roads On Top',
-          name: 'Navigating Roads on Top (Overpasses)',
+          name: 'Part 1: Navigating Roads on Top (Overpasses)',
           instructions: 'Distinguish elevated flyovers from surface roads below. Only join or exit via designated slip roads.',
           defaultHomeCenter: [62.00, 102.00],
           defaultHomeZoom: 6,
@@ -3565,6 +3565,22 @@
           minZoom: 4,
           maxZoom: 9,
           answer: null
+        },
+        {
+          sectionTitle: 'Roads On Top',
+          id: 'NavigatingRoadsOnTopV2',
+          folder: 'NavigatingRoadsOnTop',
+          topic: 'Multi-Level Roads',
+          topicTitle: 'Roads On Top',
+          name: 'Part 2: Navigating Roads on Top (Overpasses)',
+          instructions: 'Distinguish elevated flyovers from surface roads below. Only join or exit via designated slip roads.',
+          defaultHomeCenter: [70.00, 94.90],
+          defaultHomeZoom: 8,
+          defaultStart: [70.220, 95.525],
+          defaultEnd: [70.025, 93.880],
+          minZoom: 4,
+          maxZoom: 9,
+          answer: null
         }
       ];
 
@@ -3899,9 +3915,10 @@
         {
           quizNum: 9,
           title: 'Roads On Top',
-          subtitle: 'Navigating Roads on Top (Overpasses)',
+          subtitle: 'Navigating Roads on Top (Overpasses) (2 Parts)',
           parts: [
-            { partNum: 1, label: 'Navigating Roads on Top (Overpasses)', exIndex: 8 }
+            { partNum: 1, label: 'Part 1: Navigating Roads on Top (Overpasses)', exIndex: 8 },
+            { partNum: 2, label: 'Part 2: Navigating Roads on Top (Overpasses)', exIndex: 42 }
           ]
         },
         {
@@ -4369,6 +4386,7 @@
           activeQuizNum = 4;
         } else if (index === 37 || index === 38) { activeQuizNum = 3;
         } else if (index === 39 || index === 40 || index === 41) { activeQuizNum = 7;
+        } else if (index === 42) { activeQuizNum = 9;
         } else {
           var matchedItem = DROPDOWN_ITEMS_20.find(function (d) { return d.exIndex === index; });
           if (matchedItem) {
